@@ -1,20 +1,51 @@
 /* =========================================================
-   מעטפת הקומפוננטה - מותאמת רספונסיבית לכל גדלי מחשב
-   (כולל 1280x720, 1366x768, 1440x1024, 1920x1080, 2560x1440)
+   פונטים מקומיים (ללא ייבוא חיצוני)
    ========================================================= */
-.about-wrapper {
-  --coin-size: var(--top-control-size, clamp(44px, min(4.5vw, 6.35vh), 65px));
-  --panel-width: clamp(220px, min(19vw, 35vh), 370px);
-  --panel-offset-top: calc(var(--coin-size) * 0.52);
-  --panel-offset-right: calc(var(--coin-size) * 0.5);
-
-  position: relative;
-  width: var(--coin-size);
-  height: var(--coin-size);
-  z-index: 50;
-  direction: rtl;
-  font-family: 'Rubik', sans-serif;
-}
+   @font-face {
+    font-family: 'Rubik';
+    src: url('../../assets/fonts/Rubik/Rubik-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  
+  @font-face {
+    font-family: 'Rubik';
+    src: url('../../assets/fonts/Rubik/Rubik-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  
+  @font-face {
+    font-family: 'OHDorinAtias';
+    src: url('../../assets/fonts/OHDorinAtias-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  
+  /* =========================================================
+     מעטפת הקומפוננטה - מותאמת רספונסיבית לכל גדלי מחשב
+     (כולל 1280x720, 1366x768, 1440x1024, 1920x1080, 2560x1440)
+     ========================================================= */
+  .about-wrapper {
+    --coin-size: var(--top-control-size, clamp(44px, min(4.5vw, 6.35vh), 65px));
+  
+    /* רוחב הכרטיסייה נגזר ישירות מגודל הכפתור כדי שהשקע סביב הכפתור תמיד יישאר זהה */
+    --panel-width: calc(var(--coin-size) * 4.25);
+    --panel-offset-top: calc(var(--coin-size) * 0.48);
+    --panel-offset-right: calc(var(--coin-size) * 0.48);
+  
+    position: relative;
+    width: var(--coin-size);
+    height: var(--coin-size);
+    z-index: 50;
+    direction: rtl;
+    font-family: 'Rubik', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
   
   /* =========================================================
      כפתור המטבע העגול ("i")
@@ -24,11 +55,11 @@
     width: var(--coin-size);
     height: var(--coin-size);
     padding: 0;
-    background-color: rgba(71, 44, 137, 1);
-    color: rgba(255, 255, 255, 1);
+    background-color: #472c89;
+    color: #ffffff;
     font-family: 'Rubik', sans-serif;
     font-size: calc(var(--coin-size) * 0.68);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
     border: 1px solid transparent;
     border-radius: 50%;
@@ -37,58 +68,56 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
-    z-index: 2;
+    z-index: 3;
     user-select: none;
+    -webkit-user-select: none;
     transition:
-      transform 0.22s ease,
-      box-shadow 0.22s ease,
-      border-color 0.22s ease;
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
   }
   
   .info-coin-btn:hover {
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
   
   .info-coin-btn:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
   
-  /* מצב הכפתור לאחר לחיצה */
   .info-coin-btn.open {
-    border: 1px solid rgba(255, 255, 255, 1);
+    border: 1px solid #ffffff;
     box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25) inset;
   }
   
   /* =========================================================
-     החלונית המורחבת - עם אנימציית פתיחה וסגירה עדינה
+     החלונית הנפתחת
      ========================================================= */
   .about-dropdown {
     position: absolute;
     top: var(--panel-offset-top);
     right: var(--panel-offset-right);
     width: var(--panel-width);
-    background-color: rgba(71, 44, 137, 1);
-    color: rgba(255, 255, 255, 1);
-    border: 1px solid rgba(255, 255, 255, 1);
-    border-radius: clamp(20px, 1.8vw, 34px);
-    padding:
-      clamp(32px, 4.4vh, 56px)
-      clamp(18px, 1.8vw, 32px)
-      clamp(18px, 2.5vh, 30px)
-      clamp(18px, 1.8vw, 32px);
-    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    aspect-ratio: 300 / 720;
     box-sizing: border-box;
     z-index: 1;
+    overflow: visible;
+    user-select: none;
+    -webkit-user-select: none;
   
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transform-origin: top right;
-    transform: scale(0.94) translateY(-6px);
+    transform: scale(0.95) translateY(-6px);
     transition:
-      opacity 0.24s ease,
-      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.24s ease;
+      opacity 0.22s ease,
+      transform 0.24s ease,
+      visibility 0.22s ease;
+  }
+  
+  .about-dropdown.with-logos {
+    aspect-ratio: 300 / 840;
   }
   
   .about-dropdown.open {
@@ -98,63 +127,166 @@
     transform: scale(1) translateY(0);
   }
   
-  /* =========================================================
-     עיצוב הטקסט בתוך המלבן
-     ========================================================= */
-  .about-text {
-    text-align: right;
-    font-family: 'Rubik', sans-serif;
-    color: rgba(255, 255, 255, 1);
-  }
-  
-  .about-text p {
-    margin: clamp(10px, 1.7vh, 22px) 0;
-    font-family: 'Rubik', sans-serif;
-    font-weight: 600;
-    font-size: clamp(16px, min(1.55vw, 2.7vh), 28px);
-    line-height: 1.25;
-    letter-spacing: 0;
-    text-align: right;
-    color: rgba(255, 255, 255, 1);
-  }
-  
-  .about-text p:first-child {
-    margin-top: 0;
-  }
-  
-  .about-text p:last-child {
-    margin-bottom: 0;
-  }
-  
-  .about-text strong {
+  /* רקע ה-SVG בעל השקע הקבוע */
+  .about-card-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
-    font-weight: 600;
-    margin-bottom: clamp(2px, 0.4vh, 5px);
-    color: rgba(255, 255, 255, 1);
+    filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.28));
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 0;
   }
   
-  .about-text span {
-    display: block;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 1);
+  /* שרוך מפל בצד שמאל - במיקום קבוע ביחס לכרטיסייה */
+  .about-mapal-rope {
+    position: absolute;
+    left: calc(var(--panel-width) * -0);
+    top: calc(var(--panel-width) * 0.44);
+    width: calc(var(--panel-width) * 0.265);
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 2;
   }
   
   /* =========================================================
-     לוגואים בתחתית המלבן
+     תוכן פנימי בכרטיסייה - סימון טקסט בלבד (רקע לבן, טקסט סגול)
      ========================================================= */
-  .about-logos {
+  .about-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  
+    padding-top: calc(var(--panel-width) * 0.31);
+    padding-right: calc(var(--panel-width) * 0.13);
+    padding-left: calc(var(--panel-width) * 0.13);
+    padding-bottom: calc(var(--panel-width) * 0.18);
+  
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    margin-top: clamp(16px, 2.4vh, 30px);
+    justify-content: space-between;
+    color: #ffffff;
+    user-select: text;
+    -webkit-user-select: text;
   }
   
-  .about-idf-logos-img {
-    width: clamp(115px, min(11vw, 19vh), 195px);
-    max-width: 85%;
+  .about-content::selection,
+  .about-content *::selection {
+    color: #472c89;
+    background-color: #ffffff;
+  }
+  
+  .about-section {
+    width: 100%;
+    text-align: center;
+  }
+  
+  /* כותרות (Rubik Bold) */
+  .about-heading {
+    margin: 0 0 calc(var(--panel-width) * 0.018) 0;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--panel-width) * 0.088);
+    line-height: 1.15;
+    color: #ffffff;
+    text-align: center;
+  }
+  
+  /* טקסט רגיל (Rubik Regular) */
+  .about-regular-text {
+    margin: 0;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 400;
+    font-size: calc(var(--panel-width) * 0.082);
+    line-height: 1.22;
+    color: #ffffff;
+    text-align: center;
+  }
+  
+  /* =========================================================
+     מפתחת ראשית + איור חיילת
+     ========================================================= */
+  .about-developer-section .about-heading {
+    text-align: right;
+    padding-right: calc(var(--panel-width) * 0.04);
+  }
+  
+  .about-developer-row {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--panel-width) * 0.045);
+    margin-top: calc(var(--panel-width) * 0.01);
+  }
+  
+  .about-developer-name {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Rubik', sans-serif;
+    font-weight: 400;
+    font-size: calc(var(--panel-width) * 0.082);
+    line-height: 1.18;
+    color: #ffffff;
+    text-align: center;
+  }
+  
+  .about-developer-avatar {
+    width: calc(var(--panel-width) * 0.25);
     height: auto;
     object-fit: contain;
     display: block;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+  }
+  
+  /* =========================================================
+     פסקת הנצחה - פונט אות חיים (OHDorinAtias)
+     ========================================================= */
+  .about-memorial-text {
+    margin: calc(var(--panel-width) * 0.02) 0 0 0;
+    padding: 0 calc(var(--panel-width) * 0.02);
+    font-family: 'OHDorinAtias', 'Rubik', sans-serif;
+    font-weight: 400;
+    font-size: calc(var(--panel-width) * 0.068);
+    line-height: 1.25;
+    color: #ffffff;
+    text-align: center;
+  }
+  
+  /* =========================================================
+     לוגואים בתחתית הכרטיסייה
+     ========================================================= */
+  .about-logos {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: calc(var(--panel-width) * 0.03);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  .about-idf-logos-img {
+    width: calc(var(--panel-width) * 0.54);
+    height: auto;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
   }
   
   /* =========================================================

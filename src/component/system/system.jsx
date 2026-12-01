@@ -19,6 +19,7 @@ import ChecklistScreen from '../ChecklistScreen/ChecklistScreen';
 import DepositsBtn from '../DepositsBtn/DepositsBtn';
 import ParkingButton from '../ParkingButton/ParkingButton';
 import DrivingScreen from '../DrivingScreen/DrivingScreen';
+import DrivingBackground from '../DrivingBackground/DrivingBackground';
 import DoorsScreen from '../DoorsScreen/DoorsScreen';
 import WriteboardScreen from '../WriteboardScreen/WriteboardScreen';
 
@@ -36,6 +37,9 @@ import bg4 from '../../assets/backgrounds/bg-4.png';
 import bg5 from '../../assets/backgrounds/bg-5.png';
 import bg6 from '../../assets/backgrounds/bg-6.png';
 import whiteboardFrames from '../../assets/backgrounds/whiteboard_frames.png';
+import roadBg from '../../assets/road_bg.png';
+import dashboardFrame from '../../assets/dashboard_frame.png';
+import steeringWheel from '../../assets/steering_wheel.png';
 // כאשר תשני את שם קובץ הדמות, עדכני כאן את השם החדש:
 import characterImg from '../../assets/backgrounds/דמות.png';
 
@@ -245,6 +249,14 @@ function collectAssetsForSegment(pages, loadingStage) {
     }
     if (bgKey && CHARACTER_OVERLAY_BACKGROUNDS.includes(bgKey)) {
       urls.add(characterImg);
+    }
+    if (
+      bgKey === 'driving' ||
+      page?.primaryComponent?.type === 'DrivingScreen'
+    ) {
+      urls.add(roadBg);
+      urls.add(dashboardFrame);
+      urls.add(steeringWheel);
     }
     if (page?.primaryComponent?.type === 'BookendScreen') {
       urls.add(bgBookend);
@@ -544,6 +556,12 @@ export default function System() {
   const isDrivingDestinationReached =
     isDrivingStep &&
     (isCompleted || Boolean(stepProgress[currentStep]?.isDestinationReached));
+
+  const showDrivingBackground =
+    !isEndScreen &&
+    !isDoorsScreenOpen &&
+    currentBackgroundKey === 'driving' &&
+    primaryData?.type !== 'DrivingScreen';
 
   const isPrimarySpeechBubble = primaryData?.type === 'SpeechBubble';
   const primarySpeechHasTyping = primaryData?.props?.typeAnimation !== false;
@@ -1044,6 +1062,15 @@ export default function System() {
 
   return (
     <div className={containerClasses} style={backgroundStyle}>
+      {/* רקע רכב וכביש נוסע (לשלבים עם "background": "driving" כמו שלב 23) */}
+      {showDrivingBackground && (
+        <DrivingBackground
+          isBackground={true}
+          interactiveWheel={false}
+          dashboardText=""
+        />
+      )}
+
       {/* דמות על גבי הרקע בשלבים עם bg-3 או bg-5 */}
       {showCharacterOverlay && (
         <img

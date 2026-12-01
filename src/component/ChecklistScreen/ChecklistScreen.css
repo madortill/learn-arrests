@@ -361,7 +361,7 @@
 }
 
 /* =====================================================
-   TEXT
+   TEXT & SELECTION
 ===================================================== */
 
 .item-text {
@@ -391,6 +391,19 @@
   word-break: normal;
 
   text-decoration: none;
+
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.item-text::selection {
+  color: var(--checklist-text-color);
+  background-color: transparent;
+  text-decoration-line: underline;
+  text-decoration-color: var(--checklist-text-color);
+  text-decoration-thickness: clamp(2px, 0.18vw, 3.5px);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
 }
 
 /* TEXT WITH IMAGE */
@@ -414,6 +427,10 @@
 
 .checklist-item.checked .item-text:hover {
   text-decoration: none;
+}
+
+.checklist-item.checked .item-text::selection {
+  text-decoration-line: underline;
 }
 
 /* =====================================================

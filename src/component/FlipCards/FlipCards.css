@@ -244,6 +244,15 @@
 
   overflow-wrap: anywhere;
   word-break: normal;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* עיצוב סימון טקסט בקלפים */
+.flip-card-front p::selection,
+.flip-card-back p::selection {
+  color: #888B48;
+  background-color: #ffffff;
 }
 
 /* התאמת טקסט לפריסות מרובות שורות (5 ו-6 קלפים) */

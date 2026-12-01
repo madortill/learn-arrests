@@ -241,6 +241,8 @@
   font-size: clamp(14px, min(1.45vw, 2.2vh), 22px);
 
   text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .film-hand-icon {
@@ -342,7 +344,7 @@
   width: 100%;
   margin: 0;
 
-  color: #000;
+  color: #000000;
   font-family: 'Secular One', sans-serif;
 
   font-size: clamp(18px, min(2.65vw, 3.9vh), 46px);
@@ -354,7 +356,16 @@
   text-align: center;
   overflow-wrap: break-word;
 
+  user-select: text;
+  -webkit-user-select: text;
+
   animation: textAppear 0.4s ease both;
+}
+
+.deposits-text::selection,
+.deposits-text *::selection {
+  color: #e5e5e5;
+  background-color: #000000;
 }
 
 /* =========================================
@@ -364,9 +375,12 @@
 .step-indicator {
   margin-top: clamp(10px, 1.8vh, 22px);
 
-  color: #777;
+  color: #777777;
   font-family: 'Secular One', sans-serif;
   font-size: clamp(12px, min(1.3vw, 1.9vh), 20px);
+
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* =========================================

@@ -37,12 +37,18 @@
   transform: translateX(-50%);
   z-index: 1;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .lock-behind-img img {
   width: clamp(110px, 12vw, 175px);
   height: auto;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 .lock-content-box {
@@ -87,6 +93,8 @@
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
@@ -129,6 +137,9 @@
   letter-spacing: 0;
   text-align: center;
   color: rgba(68, 42, 21, 1);
+
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .lock-body-text {
@@ -142,6 +153,16 @@
   letter-spacing: 0;
   text-align: center;
   color: rgba(68, 42, 21, 1);
+
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* סימון טקסט בדיב הצהוב */
+.lock-title::selection,
+.lock-body-text::selection {
+  color: #d4a34b;
+  background-color: rgba(68, 42, 21, 1);
 }
 
 /* צ'קליסט מיני במרכז */
@@ -220,6 +241,9 @@
   max-height: 100%;
   object-fit: contain;
   border-radius: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* כפתור פתח את השער */
@@ -238,6 +262,8 @@
   background: rgba(149, 106, 54, 1);
 
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.2s ease, filter 0.2s ease;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -266,6 +292,10 @@
   border-radius: 132.5px;
   object-fit: cover;
   flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* =====================================================
@@ -292,6 +322,8 @@
   align-items: center;
 
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   opacity: 1;
   transition: transform 0.2s ease, filter 0.2s ease;
 
@@ -315,6 +347,9 @@
   height: clamp(28px, 3.47vw, 50px);
   object-fit: contain;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 .carousel-nav-arrow.right-arrow img {

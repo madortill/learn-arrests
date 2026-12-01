@@ -1,11 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import './DrivingScreen.css';
 
-import roadBg from '../../assets/road_bg.png';
-import drivingVideo from '../../assets/DrivingScreenVid.mp4';
-import dashboardFrame from '../../assets/dashboard_frame.png';
-import steeringWheel from '../../assets/steering_wheel.png';
-
+import DrivingBackground from '../DrivingBackground/DrivingBackground';
 import SpeechBubble from '../SpeechBubble/SpeechBubble';
 
 export default function DrivingScreen({
@@ -82,14 +78,6 @@ export default function DrivingScreen({
   const completedRef = useRef(
     Boolean(isCompleted || initialIndex >= destinationIndex)
   );
-  const videoRef = useRef(null);
-
-  // האטת סרטון הכביש
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = 0.5;
-    }
-  }, []);
 
   const currentSign = drivingSequence[currentIndex];
 
@@ -192,31 +180,16 @@ export default function DrivingScreen({
   // ==========================================
 
   return (
-    <div className="driving-container">
-
-      {/* סרטון הכביש */}
-      <video
-        ref={videoRef}
-        className="driving-road-video"
-        src={drivingVideo}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-      />
-
-      {/* תמונת הרקע */}
-      <img
-        src={roadBg}
-        alt=""
-        className="road-background"
-        draggable="false"
-      />
-
-      {/* אפקט זכוכית כהה */}
-      <div className="road-glass-overlay" />
-
+    <DrivingBackground
+      dashboardText={currentSign?.dashboardText || ''}
+      interactiveWheel={true}
+      wheelRotation={wheelRotation}
+      isDragging={isDragging.current}
+      isDestinationReached={isLastSign}
+      onWheelPointerDown={handlePointerDown}
+      onWheelPointerMove={handlePointerMove}
+      onWheelPointerUp={handlePointerUp}
+    >
       {/* השלט הנוכחי בלבד */}
       {currentSign && (
         <div
@@ -233,9 +206,7 @@ export default function DrivingScreen({
             <div className="blue-sign-content">
               <div className="sign-arrow">➜</div>
 
-              <div className="sign-text">
-                {currentSign.text}
-              </div>
+              <div className="sign-text">{currentSign.text}</div>
             </div>
           ) : (
             <div
@@ -254,52 +225,13 @@ export default function DrivingScreen({
                   }`}
                   key={`${currentSign.id}-${index}`}
                 >
-                  <div className="sign-text">
-                    {text}
-                  </div>
+                  <div className="sign-text">{text}</div>
                 </div>
               ))}
             </div>
           )}
         </div>
       )}
-
-      {/* מסגרת הדשבורד */}
-      <img
-        src={dashboardFrame}
-        alt="פנים הרכב"
-        className="dashboard-frame"
-        draggable="false"
-      />
-
-      {/* צג הדשבורד */}
-      <div className="dashboard-display">
-        <span className="display-text">
-          {currentSign?.dashboardText}
-        </span>
-      </div>
-
-      {/* הגה */}
-      <div
-        className={`steering-wheel-wrapper ${
-          isLastSign ? 'destination-reached' : ''
-        }`}
-      >
-        <img
-          src={steeringWheel}
-          alt="הגה"
-          className="steering-wheel"
-          style={{
-            transform: `rotate(${wheelRotation}deg)`,
-            cursor: isDragging.current ? 'grabbing' : 'grab',
-          }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          draggable="false"
-        />
-      </div>
 
       {/* בועת דיבור */}
       <SpeechBubble
@@ -315,7 +247,6 @@ export default function DrivingScreen({
         }}
         zIndex={7}
       />
-
-    </div>
+    </DrivingBackground>
   );
 }

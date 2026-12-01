@@ -1,4 +1,3 @@
-
 .parking-container {
   position: absolute;
   inset: 0;
@@ -6,6 +5,8 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* כפתור המנעול */
@@ -29,6 +30,8 @@
   cursor: pointer;
 
   pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
 
   animation: parkingPadlockPulse 1.5s infinite alternate;
   transition: transform 0.2s ease;
@@ -42,6 +45,11 @@
   width: clamp(80px, 11vw, 155px);
   height: auto;
   display: block;
+
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* מסכים בגובה גדול יחסית */

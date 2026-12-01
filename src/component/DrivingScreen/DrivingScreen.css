@@ -1,68 +1,5 @@
-
 /* =========================================
-   1. מסך ראשי
-========================================= */
-
-.driving-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-
-  overflow: hidden;
-  isolation: isolate;
-  box-sizing: border-box;
-
-  background: #87ceeb;
-  touch-action: pan-y;
-}
-
-/* =========================================
-   2. רקע הכביש
-========================================= */
-
-.driving-road-video,
-.road-background,
-.dashboard-frame {
-  position: absolute;
-  inset: 0;
-
-  width: 100%;
-  height: 100%;
-
-  pointer-events: none;
-  user-select: none;
-}
-
-.driving-road-video {
-  z-index: 1;
-  object-fit: cover;
-  object-position: center;
-}
-
-.road-background {
-  z-index: 2;
-  object-fit: fill;
-}
-
-/* שכבת זכוכית כהה */
-
-.road-glass-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-
-  background: rgba(0, 0, 0, 0.25);
-
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-
-  pointer-events: none;
-}
-
-/* =========================================
-   3. מיקום ואנימציית השלטים
+   1. מיקום ואנימציית השלטים
 ========================================= */
 
 .sign-container {
@@ -103,7 +40,7 @@
 }
 
 /* =========================================
-   4. שלטים כחולים – כותרות
+   2. שלטים כחולים – כותרות
 ========================================= */
 
 .title-sign {
@@ -141,6 +78,10 @@
   color: #fff;
   font-size: clamp(32px, 4vw, 60px);
   font-weight: bold;
+
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .blue-sign-content .sign-text {
@@ -161,10 +102,20 @@
   white-space: pre-line;
   text-align: center;
   direction: rtl;
+
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.blue-sign-content .sign-text::selection {
+  color: rgb(0, 90, 156);
+  background: rgb(255, 255, 255);
 }
 
 /* =========================================
-   5. שלטים ירוקים – נקודות תורפה
+   3. שלטים ירוקים – נקודות תורפה
 ========================================= */
 
 .weak-sign-container {
@@ -225,10 +176,20 @@
   direction: rtl;
 
   overflow-wrap: anywhere;
+
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.weak-green-sign .sign-text::selection {
+  color: rgb(0, 122, 51);
+  background: rgb(255, 255, 255);
 }
 
 /* =========================================
-   6. שלטים ירוקים – דגשים בעת הליווי
+   4. שלטים ירוקים – דגשים בעת הליווי
 ========================================= */
 
 .emphasis-sign-container {
@@ -291,191 +252,40 @@
   direction: rtl;
 
   overflow-wrap: anywhere;
+
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.emphasis-green-sign .sign-text::selection {
+  color: rgb(0, 122, 51);
+  background: rgb(255, 255, 255);
 }
 
 /* =========================================
-   7. מסגרת וצג הדשבורד
-========================================= */
-
-.dashboard-frame {
-  z-index: 4;
-  object-fit: fill;
-}
-
-.dashboard-display {
-  position: absolute;
-
-  left: 51.25%;
-  top: 81.64%;
-
-  width: 13.75%;
-  height: 9.86%;
-
-  z-index: 5;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  text-align: center;
-  pointer-events: none;
-}
-
-.display-text {
-  color: #fff;
-
-  font-family: 'Rubik', sans-serif;
-  font-size: clamp(20px, min(3.33vw, 4.7vh), 48px);
-  font-weight: 400;
-
-  letter-spacing: -0.05em;
-  line-height: 1;
-
-  white-space: pre-line;
-  text-align: center;
-  direction: rtl;
-
-  text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
-}
-
-/* =========================================
-   8. הגה
-========================================= */
-
-.steering-wheel-wrapper {
-  position: absolute;
-
-  bottom: -5%;
-  left: 10%;
-
-  width: clamp(220px, 31.25vw, 450px);
-
-  z-index: 6;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  isolation: isolate;
-}
-
-.steering-wheel-wrapper::before {
-  content: '';
-
-  position: absolute;
-  inset: -18%;
-
-  border-radius: 50%;
-
-  background: radial-gradient(
-    circle,
-    rgba(255, 230, 70, 0.26) 0%,
-    rgba(82, 70, 1, 0.3) 35%,
-    rgba(255, 208, 0, 0.226) 60%,
-    transparent 75%
-  );
-
-  filter: blur(18px);
-  z-index: -2;
-
-  animation: steeringGlow 2s ease-in-out infinite;
-}
-
-.steering-wheel-wrapper::after {
-  content: '';
-
-  position: absolute;
-  inset: -5%;
-
-  border-radius: 50%;
-
-  box-shadow:
-    0 0 18px rgba(255, 224, 50, 0),
-    0 0 40px rgba(255, 221, 30, 0),
-    0 0 70px rgba(133, 111, 16, 0);
-
-  z-index: -1;
-  pointer-events: none;
-}
-
-.steering-wheel {
-  position: relative;
-
-  width: 100%;
-  height: auto;
-
-  cursor: grab;
-
-  touch-action: none;
-  user-select: none;
-
-  transition: transform 0.08s ease-out;
-
-  filter: drop-shadow(0 0 10px rgba(87, 71, 3, 0));
-}
-
-.steering-wheel:active {
-  cursor: grabbing;
-
-  filter:
-    drop-shadow(0 0 1px rgba(95, 86, 2, 0))
-    drop-shadow(0 0 8px rgba(53, 45, 3, 0));
-}
-
-@keyframes steeringGlow {
-  0%,
-  100% {
-    opacity: 0.65;
-    transform: scale(0.95);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-/* ביטול ההילה בהגעה ליעד */
-
-.steering-wheel-wrapper.destination-reached::before {
-  animation: none;
-  opacity: 0;
-  background: none;
-  filter: none;
-}
-
-/* =========================================
-   9. מסכים נמוכים
+   5. מסכים נמוכים
 ========================================= */
 
 /* גובה עד 900px */
 
 @media (max-height: 900px) {
-  /* כותרת נקודות התורפה נשארת במקומה */
-
   .weak-title-sign {
     top: 33%;
   }
-
-  /* שלטי נקודות התורפה יורדים */
 
   .weak-sign-container {
     top: 39%;
   }
 
-  /* כותרת הדגשים יורדת */
-
   .emphasis-title-sign {
     top: 31%;
   }
 
-  /* קבוצת הדגשים יורדת */
-
   .emphasis-sign-container {
     top: 30%;
   }
-
-  /* שלט הגעה ליעד */
 
   .destination-title-sign {
     top: 38%;
@@ -501,8 +311,6 @@
     top: 40%;
   }
 
-  /* הגדלת גובה השלטים הירוקים */
-
   .weak-green-sign {
     height: clamp(180px, 24vh, 220px);
   }
@@ -514,16 +322,10 @@
   .emphasis-sign-group {
     gap: clamp(8px, 1.2vh, 14px);
   }
-
-  /* התאמת הגה למסך נמוך */
-
-  .steering-wheel-wrapper {
-    width: clamp(190px, 27vw, 340px);
-  }
 }
 
 /* =========================================
-   10. מחשבים קטנים
+   6. מחשבים קטנים
 ========================================= */
 
 @media (max-width: 1200px) {
@@ -539,15 +341,10 @@
   .emphasis-sign-container {
     width: 46vw;
   }
-
-  .steering-wheel-wrapper {
-    width: clamp(200px, 32vw, 380px);
-    left: 6%;
-  }
 }
 
 /* =========================================
-   11. מחשבים רחבים – 1920px ומעלה
+   7. מחשבים רחבים – 1920px ומעלה
 ========================================= */
 
 @media (min-width: 1920px) {
@@ -558,14 +355,12 @@
 
   .weak-sign-container {
     width: min(45vw, 850px);
-    top: 40%
+    top: 40%;
   }
 
   .emphasis-sign-container {
     width: min(42vw, 720px);
   }
-
-  /* הגדלת הטקסט והגודל בהתאם */
 
   .weak-green-sign .sign-text {
     font-size: clamp(40px, 2.1vw, 48px);
@@ -586,24 +381,16 @@
   .blue-sign-content {
     height: clamp(220px, 24.2vh, 280px);
   }
-
-  .steering-wheel-wrapper {
-    width: clamp(400px, 25vw, 550px);
-  }
 }
 
 /* =========================================
-   12. מסכים רחבים מאוד – 2560px ומעלה
+   8. מסכים רחבים מאוד – 2200px ומעלה
 ========================================= */
 
 @media (min-width: 2200px) {
-  /* הזזה קלה של השלטים הכחולים */
-
   .title-sign {
     right: 10%;
   }
-
-  /* הגדלת הטקסט בשלטים הירוקים */
 
   .weak-green-sign .sign-text {
     font-size: clamp(46px, 1.9vw, 54px);
@@ -612,8 +399,6 @@
   .emphasis-green-sign .sign-text {
     font-size: clamp(40px, 1.7vw, 46px);
   }
-
-  /* הגדלת השלטים בהתאם לטקסט */
 
   .weak-green-sign {
     height: clamp(280px, 24.4vh, 350px);
@@ -625,27 +410,17 @@
 }
 
 /* =========================================
-   13. נגישות – הפחתת תנועה
+   9. נגישות – הפחתת תנועה
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .sign-container {
     animation-duration: 0.01ms;
   }
-
-  .steering-wheel {
-    transition-duration: 0.01ms;
-  }
-
-  .steering-wheel-wrapper::before {
-    animation: none;
-  }
 }
 
-
-
 /* =========================================
-   תיקונים ממוקדים לפי רזולוציה
+   10. תיקונים ממוקדים לפי רזולוציה
 ========================================= */
 
 /* 1920x1080 – הורדת מקבץ שלטי הדגשים */
@@ -675,4 +450,3 @@
     font-size: clamp(22px, 2vw, 36px);
   }
 }
-
