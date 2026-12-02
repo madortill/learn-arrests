@@ -100,7 +100,7 @@
 }
 
 /* =========================================
-   RESET & FULL-SCREEN LOCK (ללא גלילה)
+   RESET, FULL-SCREEN LOCK & CUSTOM CURSORS
 ========================================= */
 
 html,
@@ -111,6 +111,79 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  cursor: url('../../assets/cursors/cursor-default.png') 4 2, auto;
+}
+
+/* אלמנטים לחיצים ברחבי הלומדה */
+button,
+a,
+[role='button'],
+input[type='button'],
+input[type='submit'],
+input[type='checkbox'],
+input[type='radio'],
+select,
+label[for],
+.bookend-btn,
+.global-continue-btn,
+.info-coin-btn,
+.levels-toggle-btn,
+.return-btn,
+.map-pin-marker,
+.sidebar-item,
+.general-popup-trigger-btn,
+.map-continue-external-btn,
+.checklist-item,
+.parking-padlock-btn,
+.flip-card,
+.door-item,
+.quiz-option-card,
+.quiz-nav-btn,
+.summary-card.wrong,
+.lock-close-btn,
+.lock-arrow,
+.open-gate-btn,
+.deposits-btn {
+  cursor: url('../../assets/cursors/cursor-pointer.png') 10 2, pointer !important;
+}
+
+/* אלמנטי טקסט הניתנים לסימון ברחבי הלומדה */
+.about-heading,
+.about-regular-text,
+.about-developer-name,
+.about-developer-name span,
+.about-memorial-text,
+.bookend-main-title,
+.bookend-text-box p,
+.speech-bubble-wrapper.is-typing-finished .speech-content,
+.speech-bubble-wrapper.is-typing-finished .speech-content p,
+.speech-bubble-wrapper.is-typing-finished .speech-bubble-text,
+.item-text,
+.sign-text,
+.deposits-text,
+.apple-alert-title,
+.apple-alert-message,
+.quiz-question-title,
+.summary-q-text,
+.summary-explanation,
+.flip-card-text,
+.flip-card-front p,
+.flip-card-back p {
+  cursor: url('../../assets/cursors/cursor-text.png') 16 16, text !important;
+}
+
+/* סמני גרירה (כגון ההגה במסך הנסיעה וסרט הצילום בפיקדונות) */
+.steering-wheel,
+.steering-wheel-container,
+.film-area {
+  cursor: url('../../assets/cursors/cursor-grab.png') 16 16, grab !important;
+}
+
+.steering-wheel:active,
+.steering-wheel-container:active,
+.film-area.is-dragging,
+.film-area:active {
+  cursor: url('../../assets/cursors/cursor-grabbing.png') 16 16, grabbing !important;
 }
 
 /* =========================================
