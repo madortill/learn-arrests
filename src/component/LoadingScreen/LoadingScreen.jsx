@@ -1,7 +1,13 @@
 import React from 'react';
 import './LoadingScreen.css';
 
-export default function LoadingScreen({ stage = 'initial', progress = 0 }) {
+export default function LoadingScreen({
+  stage = 'initial',
+  progress = 0,
+  errorMessage = null,
+  onRetry,
+  onContinue,
+}) {
   const safeProgress = Math.max(0, Math.min(100, Math.round(progress)));
   const isInitial = stage === 'initial';
 
@@ -293,8 +299,26 @@ export default function LoadingScreen({ stage = 'initial', progress = 0 }) {
           </div>
         )}
 
-        {/* מספר אחוזים בלבד */}
+        {/* אחוזי הטעינה */}
         <span className="loading-percent">{safeProgress}%</span>
+
+        {errorMessage && (
+          <div className="loading-error" role="alert">
+            <p>{errorMessage}</p>
+            <div className="loading-error-actions">
+              <button type="button" onClick={onRetry}>
+                לנסות שוב
+              </button>
+              <button
+                type="button"
+                className="loading-continue-button"
+                onClick={onContinue}
+              >
+                להמשיך בכל זאת
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

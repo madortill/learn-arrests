@@ -171,13 +171,23 @@ const TRANSITION_STAGES = [FIRST_TRANSITION_STAGE, SECOND_TRANSITION_STAGE];
 const INITIAL_POST_LOAD_HOLD_MS = 1200; // השהיה קצרה (מתחת ל-2 שניות) בסיום הטעינה הראשונית
 const VEHICLE_MIN_DISPLAY_MS = 3000; // במצב הרכב — תמיד מוצג לפחות 3 שניות
 const VEHICLE_POST_LOAD_HOLD_MS = 800; // השהיה קצרה אם הטעינה עצמה לקחה מעל 3 שניות
-const MAX_LOAD_TIMEOUT_MS = 8000;
+const IMAGE_LOAD_TIMEOUT_MS = 15000;
 const PROGRESS_STORAGE_KEY = 'lomda-progress';
 
 const IMAGE_FILE_PATTERN = /\.(png|jpe?g|webp|gif|svg)$/i;
 
 const getStageNumber = (page, index) =>
   Number(page?.step ?? page?.id ?? index + 1);
+
+// קובע איזה מקטע צריך לטעון כשפותחים את הלומדה עם התקדמות שמורה.
+function getLoadingStageForStep(pages, stepIndex) {
+  const stageNumber = getStageNumber(pages[stepIndex], stepIndex);
+
+  if (stageNumber <= FIRST_TRANSITION_STAGE) return 'initial';
+  if (stageNumber <= SECOND_TRANSITION_STAGE) return 'transition-1';
+
+  return 'transition-2';
+}
 
 // סריקת כל שמות קובצי התמונות המוגדרים בתוך שלב ב-stages.json
 function extractImageUrlsFromObject(node, collectedSet) {
@@ -270,27 +280,47 @@ function collectAssetsForSegment(pages, loadingStage) {
   return Array.from(urls);
 }
 
-// טעינה ופענוח אמיתי של תמונה בודדת בזיכרון הדפדפן
+// טעינה ופענוח של תמונה. מחזיר true רק כשהתמונה נטענה בהצלחה.
 function preloadSingleImage(url) {
   return new Promise((resolve) => {
     const img = new Image();
-    img.src = url;
+    let isFinished = false;
 
-    const finish = () => {
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(resolve);
-      } else {
-        resolve();
+    const finish = async (success) => {
+      if (isFinished) return;
+      isFinished = true;
+      clearTimeout(timeoutId);
+
+      if (!success || img.naturalWidth === 0) {
+        resolve(false);
+        return;
       }
+
+      if (typeof img.decode === 'function') {
+        try {
+          await img.decode();
+        } catch {
+          resolve(false);
+          return;
+        }
+      }
+
+      resolve(true);
     };
 
-    if (img.complete) {
-      finish();
-      return;
-    }
+    const timeoutId = setTimeout(
+      () => finish(false),
+      IMAGE_LOAD_TIMEOUT_MS
+    );
 
-    img.onload = finish;
-    img.onerror = () => resolve();
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+
+    // תמונה יכולה להיטען מה-cache לפני רישום אירועי הטעינה.
+    if (img.complete) {
+      finish(img.naturalWidth > 0);
+    }
   });
 }
 
@@ -394,9 +424,13 @@ export default function System() {
 
   // מסכי טעינה ומעבר אמיתיים ('initial' | 'transition-1' | 'transition-2' | null)
   const [loadingStage, setLoadingStage] = useState(() =>
-    initialSaved ? null : 'initial'
+    initialSaved
+      ? getLoadingStageForStep(pages, initialSaved.currentStep)
+      : 'initial'
   );
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingError, setLoadingError] = useState(null);
+  const [loadingAttempt, setLoadingAttempt] = useState(0);
   const [pendingStep, setPendingStep] = useState(null);
 
   // מסדרון הדלתות (מופיע בין שלב 23 לשלב 24, וכולל את שלבים 24-27)
@@ -645,31 +679,52 @@ export default function System() {
     };
   }, [showCharacterOverlay, viewportSize, stepData, currentBackgroundKey]);
 
+  // ניסיון חוזר לטעינת המקטע הנוכחי במקרה של קובץ שלא נטען.
+  const handleRetryLoading = useCallback(() => {
+    setLoadingError(null);
+    setLoadingAttempt((previous) => previous + 1);
+  }, []);
+
+  // מאפשר להמשיך גם אם קובץ מסוים לא נטען לאחר ניסיון חוזר.
+  const handleContinueAfterLoadError = useCallback(() => {
+    if (loadingStage !== 'initial' && pendingStep !== null) {
+      setMaxUnlockedStep((previous) => Math.max(previous, pendingStep));
+      setCurrentStep(pendingStep);
+      setContinueSignal(0);
+      setPendingStep(null);
+    }
+
+    setLoadingError(null);
+    setLoadingProgress(100);
+    setLoadingStage(null);
+  }, [loadingStage, pendingStep]);
+
   // ==========================================
   // טעינה מוקדמת אמיתית + מינימום 3 שניות במצב הרכב
   // ==========================================
 
   useEffect(() => {
-    if (!loadingStage) return;
+    if (!loadingStage) return undefined;
 
     let isCancelled = false;
     let holdTimer = null;
-    let safetyTimer = null;
+
     const loadStartTime = Date.now();
     const isVehicleTransition = loadingStage !== 'initial';
 
     setLoadingProgress(0);
+    setLoadingError(null);
 
     const imageUrls = collectAssetsForSegment(pages, loadingStage);
     const includeFonts =
       loadingStage === 'initial' && Boolean(document.fonts?.ready);
+
     const totalTasks = imageUrls.length + (includeFonts ? 1 : 0);
     let completedTasks = 0;
+    const failedAssets = [];
 
     const finishLoading = () => {
       if (isCancelled) return;
-      clearTimeout(safetyTimer);
-      setLoadingProgress(100);
 
       const elapsed = Date.now() - loadStartTime;
       const holdDuration = isVehicleTransition
@@ -679,11 +734,13 @@ export default function System() {
           )
         : INITIAL_POST_LOAD_HOLD_MS;
 
+      setLoadingProgress(100);
+
       holdTimer = setTimeout(() => {
         if (isCancelled) return;
 
         if (isVehicleTransition && pendingStep !== null) {
-          setMaxUnlockedStep((prev) => Math.max(prev, pendingStep));
+          setMaxUnlockedStep((previous) => Math.max(previous, pendingStep));
           setCurrentStep(pendingStep);
           setContinueSignal(0);
           setPendingStep(null);
@@ -693,46 +750,72 @@ export default function System() {
       }, holdDuration);
     };
 
-    const reportTaskDone = () => {
+    const reportTaskDone = (success, assetName) => {
       if (isCancelled) return;
+
+      if (!success) {
+        failedAssets.push(assetName);
+      }
+
       completedTasks += 1;
+
       const nextPercent =
         totalTasks > 0
-          ? Math.min(100, Math.round((completedTasks / totalTasks) * 100))
-          : 100;
+          ? Math.min(99, Math.round((completedTasks / totalTasks) * 99))
+          : 99;
+
       setLoadingProgress(nextPercent);
 
-      if (completedTasks >= totalTasks) {
-        finishLoading();
+      if (completedTasks !== totalTasks) return;
+
+      if (failedAssets.length > 0) {
+        console.error('Some learning assets could not be loaded:', failedAssets);
+        setLoadingError({
+          count: failedAssets.length,
+          assets: failedAssets,
+        });
+        return;
       }
+
+      finishLoading();
     };
 
     if (totalTasks === 0) {
       finishLoading();
+
       return () => {
         isCancelled = true;
         clearTimeout(holdTimer);
       };
     }
 
-    safetyTimer = setTimeout(() => {
-      finishLoading();
-    }, MAX_LOAD_TIMEOUT_MS);
-
     if (includeFonts) {
-      document.fonts.ready.catch(() => {}).finally(reportTaskDone);
+      const fontTimeout = new Promise((resolve) => {
+        setTimeout(() => resolve(false), IMAGE_LOAD_TIMEOUT_MS);
+      });
+
+      Promise.race([
+        document.fonts.ready.then(
+          () => true,
+          () => false
+        ),
+        fontTimeout,
+      ]).then((success) => {
+        reportTaskDone(success, 'document fonts');
+      });
     }
 
     imageUrls.forEach((url) => {
-      preloadSingleImage(url).finally(reportTaskDone);
+      preloadSingleImage(url).then((success) => {
+        reportTaskDone(success, url);
+      });
     });
 
     return () => {
       isCancelled = true;
       clearTimeout(holdTimer);
-      clearTimeout(safetyTimer);
     };
-  }, [loadingStage, pages, pendingStep]);
+  }, [loadingStage, pages, pendingStep, loadingAttempt]);
 
   // ==========================================
   // פעולות השלמה וניווט
@@ -1018,7 +1101,19 @@ export default function System() {
   // ==========================================
 
   if (loadingStage) {
-    return <LoadingScreen stage={loadingStage} progress={loadingProgress} />;
+    const loadingErrorMessage = loadingError
+      ? `לא הצלחנו לטעון ${loadingError.count} קבצים. אפשר לנסות שוב או להמשיך בלעדיהם.`
+      : null;
+
+    return (
+      <LoadingScreen
+        stage={loadingStage}
+        progress={loadingProgress}
+        errorMessage={loadingErrorMessage}
+        onRetry={handleRetryLoading}
+        onContinue={handleContinueAfterLoadError}
+      />
+    );
   }
 
   // ==========================================

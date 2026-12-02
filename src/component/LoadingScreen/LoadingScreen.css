@@ -423,3 +423,52 @@
     stroke-dashoffset: 0 !important;
   }
 }
+
+/* הודעת שגיאה — מוצגת רק אם נכס לא נטען גם לאחר ניסיון חוזר */
+.loading-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(90vw, 560px);
+  text-align: center;
+  color: #361f52;
+  font-size: 16px;
+}
+
+.loading-error p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.loading-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.loading-error-actions button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid rgba(54, 31, 82, 0.35);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #361f52;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loading-error-actions button:hover {
+  background: #f5effc;
+}
+
+.loading-error-actions .loading-continue-button {
+  background: #361f52;
+  color: #ffffff;
+}
+
+.loading-error-actions .loading-continue-button:hover {
+  background: #4a2d73;
+}
