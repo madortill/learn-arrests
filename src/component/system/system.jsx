@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 
 import LoadingScreen from '../LoadingScreen/LoadingScreen';
+import DesktopOnlyScreen from '../DesktopOnlyScreen/DesktopOnlyScreen';
 import stages from '../../data/stages.json';
 import './System.css';
 
@@ -59,6 +60,31 @@ const bundledAssetsByFileName = Object.entries(bundledAssetModules).reduce(
   },
   {}
 );
+
+// ==========================================
+// זיהוי טלפון נייד (לאורך או לרוחב)
+// ==========================================
+
+const MOBILE_PHONE_UA_PATTERN =
+  /Android.*Mobile|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i;
+
+function checkIsMobilePhone() {
+  if (typeof window === 'undefined') return false;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  if (!width || !height) return false;
+
+  const hasMobileFlag =
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.userAgentData?.mobile);
+  const hasMobileUserAgent =
+    typeof navigator !== 'undefined' &&
+    MOBILE_PHONE_UA_PATTERN.test(navigator.userAgent || '');
+  const isPhoneDimensions = Math.min(width, height) <= 500;
+
+  return hasMobileFlag || hasMobileUserAgent || isPhoneDimensions;
+}
 
 // ==========================================
 // מיפוי קומפוננטות ורקעים
@@ -385,6 +411,11 @@ export default function System() {
     [pages.length]
   );
 
+  // בדיקה האם הלומדה נפתחה בטלפון נייד
+  const [isMobilePhone, setIsMobilePhone] = useState(() =>
+    checkIsMobilePhone()
+  );
+
   // גודל חלון נוכחי לחישוב רספונסיבי מדויק של הדמות מול בועת הדיבור
   const [viewportSize, setViewportSize] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -397,10 +428,15 @@ export default function System() {
         width: window.innerWidth,
         height: window.innerHeight,
       });
+      setIsMobilePhone(checkIsMobilePhone());
     };
 
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    };
   }, []);
 
   // ניווט והתקדמות
@@ -704,7 +740,7 @@ export default function System() {
   // ==========================================
 
   useEffect(() => {
-    if (!loadingStage) return undefined;
+    if (!loadingStage || isMobilePhone) return undefined;
 
     let isCancelled = false;
     let holdTimer = null;
@@ -815,7 +851,7 @@ export default function System() {
       isCancelled = true;
       clearTimeout(holdTimer);
     };
-  }, [loadingStage, pages, pendingStep, loadingAttempt]);
+  }, [loadingStage, isMobilePhone, pages, pendingStep, loadingAttempt]);
 
   // ==========================================
   // פעולות השלמה וניווט
@@ -1095,6 +1131,14 @@ export default function System() {
 
     handleNextStep();
   };
+
+  // ==========================================
+  // תצוגת מסך הנחיה לפתיחה במחשב (טלפון נייד)
+  // ==========================================
+
+  if (isMobilePhone) {
+    return <DesktopOnlyScreen />;
+  }
 
   // ==========================================
   // תצוגת מסך טעינה
