@@ -207,7 +207,7 @@ export default function DesktopOnlyScreen() {
           </p>
 
           <div className="desktop-only-badge">
-            פתחו את הקישור מהמחשב (במסך לרוחב) ונצא לדרך
+            פתחו את הקישור מהמחשב ונצא לדרך
           </div>
         </div>
       </div>
