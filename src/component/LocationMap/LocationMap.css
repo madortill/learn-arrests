@@ -228,15 +228,17 @@
   height: clamp(22px, min(2.15vw, 2.95vh), 34px);
   object-fit: contain;
   display: block;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
 .map-pin-marker.unvisited:hover .pin-icon {
   transform: scale(1.22);
+  filter: drop-shadow(0 0 8px rgba(248, 181, 51, 0.95));
 }
 
+/* שילוב עדין של התרחבות/התכווצות והילה צהובה לסיכה הפעילה */
 .pin-icon.pulsing {
-  animation: pulsePoint 1s cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
+  animation: pinSubtleGlow 1.8s ease-in-out infinite;
 }
 
 .pin-icon.sidebar-hovered {
@@ -264,12 +266,25 @@
    ANIMATIONS
 ========================================= */
 
-@keyframes pulsePoint {
-  from {
+@keyframes pinSubtleGlow {
+  0%, 100% {
     transform: scale(1);
+    filter:
+      drop-shadow(0 0 3px rgba(248, 181, 51, 0.55))
+      drop-shadow(0 0 6px rgba(248, 181, 51, 0.35));
   }
-  to {
-    transform: scale(1.32);
+  50% {
+    transform: scale(1.14);
+    filter:
+      drop-shadow(0 0 6px rgba(248, 181, 51, 1))
+      drop-shadow(0 0 12px rgba(248, 181, 51, 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-icon.pulsing {
+    animation: none;
+    filter: drop-shadow(0 0 6px rgba(248, 181, 51, 0.85));
   }
 }
 

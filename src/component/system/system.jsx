@@ -60,30 +60,34 @@ const bundledAssetsByFileName = Object.entries(bundledAssetModules).reduce(
   },
   {}
 );
-
 // ==========================================
 // זיהוי טלפון נייד (לאורך או לרוחב)
 // ==========================================
 
+// זיהוי טלפונים בלבד לפי ה-User Agent (בכוונה בלי iPad / טאבלטים)
 const MOBILE_PHONE_UA_PATTERN =
   /Android.*Mobile|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i;
 
+// מסך פיזי קטן מזה נחשב טלפון (בלי קשר לגודל החלון בדפדפן)
+const PHONE_MAX_SCREEN_SIDE = 500;
+
 function checkIsMobilePhone() {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false;
+  }
 
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  if (!width || !height) return false;
+  // 1. User Agent של טלפון
+  const hasPhoneUserAgent = MOBILE_PHONE_UA_PATTERN.test(
+    navigator.userAgent || ''
+  );
 
-  const hasMobileFlag =
-    typeof navigator !== 'undefined' &&
-    Boolean(navigator.userAgentData?.mobile);
-  const hasMobileUserAgent =
-    typeof navigator !== 'undefined' &&
-    MOBILE_PHONE_UA_PATTERN.test(navigator.userAgent || '');
-  const isPhoneDimensions = Math.min(width, height) <= 500;
+  // 2. מכשיר מגע עם מסך פיזי קטן (טלפון שמזייף User Agent של מחשב)
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  const smallestScreenSide = Math.min(window.screen.width, window.screen.height);
+  const isSmallTouchScreen =
+    isTouchDevice && smallestScreenSide > 0 && smallestScreenSide <= PHONE_MAX_SCREEN_SIDE;
 
-  return hasMobileFlag || hasMobileUserAgent || isPhoneDimensions;
+  return hasPhoneUserAgent || isSmallTouchScreen;
 }
 
 // ==========================================

@@ -25,9 +25,19 @@ export default function QuizScreen({
     return Boolean(isCompleted);
   });
 
-  const [expandedExplanations, setExpandedExplanations] = useState(
-    () => savedStepState?.expandedExplanations ?? {}
-  );
+  // שומר אינדקס יחיד של הכרטיס השגוי שפתוח כרגע (null = כולם סגורים)
+  const [openExplanationIndex, setOpenExplanationIndex] = useState(() => {
+    if (savedStepState?.openExplanationIndex !== undefined) {
+      return savedStepState.openExplanationIndex;
+    }
+    if (savedStepState?.expandedExplanations) {
+      const existingOpenKey = Object.keys(
+        savedStepState.expandedExplanations
+      ).find((key) => savedStepState.expandedExplanations[key]);
+      return existingOpenKey !== undefined ? Number(existingOpenKey) : null;
+    }
+    return null;
+  });
 
   const [viewedExplanations, setViewedExplanations] = useState(() => {
     if (savedStepState?.viewedExplanations) {
@@ -55,14 +65,14 @@ export default function QuizScreen({
       currentIndex,
       selectedAnswers,
       isReviewMode,
-      expandedExplanations,
+      openExplanationIndex,
       viewedExplanations,
     });
   }, [
     currentIndex,
     selectedAnswers,
     isReviewMode,
-    expandedExplanations,
+    openExplanationIndex,
     viewedExplanations,
     onSaveStepState,
   ]);
@@ -119,22 +129,20 @@ export default function QuizScreen({
     }
   };
 
-  // מעבר לדף התשובות ("בדוק") — פותח אוטומטית את ההסבר של השגיאה הראשונה
+  // מעבר לדף התשובות ("בדוק") — פותח אוטומטית רק את ההסבר של השגיאה הראשונה
   const handleCheckAll = () => {
     const firstWrongIndex = questions.findIndex(
       (q, idx) => selectedAnswers[idx] !== q.correctAnswer
     );
 
-    const nextExpanded = { ...expandedExplanations };
     const nextViewed = { ...viewedExplanations };
 
     if (firstWrongIndex !== -1) {
-      nextExpanded[firstWrongIndex] = true;
       nextViewed[firstWrongIndex] = true;
     }
 
     setIsReviewMode(true);
-    setExpandedExplanations(nextExpanded);
+    setOpenExplanationIndex(firstWrongIndex !== -1 ? firstWrongIndex : null);
     setViewedExplanations(nextViewed);
 
     if (firstWrongIndex !== -1) {
@@ -142,14 +150,11 @@ export default function QuizScreen({
     }
   };
 
-  // פתיחה וסגירה של הסבר לתשובה שגויה
+  // פתיחה של הסבר לתשובה שגויה (סוגר אוטומטית כל הסבר אחר פתוח)
   const handleToggleExplanation = (idx) => {
-    const willOpen = !expandedExplanations[idx];
+    const willOpen = openExplanationIndex !== idx;
 
-    setExpandedExplanations((prev) => ({
-      ...prev,
-      [idx]: willOpen,
-    }));
+    setOpenExplanationIndex(willOpen ? idx : null);
 
     if (willOpen) {
       setViewedExplanations((prev) => ({
@@ -171,10 +176,7 @@ export default function QuizScreen({
     });
 
     if (unviewedWrongIndex !== -1) {
-      setExpandedExplanations((prev) => ({
-        ...prev,
-        [unviewedWrongIndex]: true,
-      }));
+      setOpenExplanationIndex(unviewedWrongIndex);
       setViewedExplanations((prev) => ({
         ...prev,
         [unviewedWrongIndex]: true,
@@ -260,7 +262,7 @@ export default function QuizScreen({
           <div className="quiz-summary-list">
             {questions.map((q, idx) => {
               const isCorrect = selectedAnswers[idx] === q.correctAnswer;
-              const isExpanded = Boolean(expandedExplanations[idx]);
+              const isExpanded = openExplanationIndex === idx;
               const isFlashing = flashingIndex === idx;
               const correctText = q.options[q.correctAnswer];
 

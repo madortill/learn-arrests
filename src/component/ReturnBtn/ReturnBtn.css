@@ -1,13 +1,12 @@
-
 /* =========================================
    RETURN BUTTON
 ========================================= */
 
 .return-btn {
-  /* Position */
+  /* Position - ממוקם בפינה הימנית התחתונה */
   position: fixed;
   bottom: clamp(16px, 2.54vh, 36px);
-  left: clamp(20px, 2.15vw, 55px);
+  right: clamp(20px, 2.15vw, 55px);
 
   z-index: 9995;
 
@@ -20,7 +19,7 @@
 
   --icon-size: clamp(32px, 2.75vw, 40px);
 
-  --icon-left: calc(
+  --icon-right: calc(
     (var(--btn-compact-width) - var(--icon-size)) / 2
   );
 
@@ -34,13 +33,12 @@
 
   display: flex;
   align-items: center;
+  justify-content: flex-start;
 
   padding: 0;
   box-sizing: border-box;
 
-  direction: ltr;
-
-  position: fixed;
+  direction: rtl;
   overflow: hidden;
 
   /* Appearance */
@@ -70,7 +68,7 @@
 .return-icon {
   position: absolute;
 
-  left: var(--icon-left);
+  right: var(--icon-right);
   top: 50%;
 
   transform: translateY(-50%);
@@ -106,9 +104,9 @@
 .return-text {
   position: absolute;
 
-  /* הקטנת המרווח בין האייקון לטקסט */
-  left: calc(
-    var(--icon-left) + var(--icon-size) + 10px
+  /* מרווח בין האייקון הימני לטקסט שנפתח שמאלה */
+  right: calc(
+    var(--icon-right) + var(--icon-size) + 10px
   );
 
   top: 50%;
@@ -133,7 +131,6 @@
     opacity 0.2s ease 0.05s;
 
   pointer-events: none;
-  
 }
 
 /* =========================================
@@ -141,26 +138,24 @@
 ========================================= */
 
 .return-btn:hover {
-  width: auto;
-
-  /* רוחב לפי התוכן בפועל */
+  /* רוחב לפי התוכן בפועל - מתרחב שמאלה מהפינה הימנית */
   width: max-content;
 
-  padding-left: 12px;
-  padding-right: 14px;
+  padding-right: 12px;
+  padding-left: 16px;
 }
 
 .return-btn:hover .return-text {
   position: relative;
-  left: auto;
+  right: auto;
   top: auto;
   transform: none;
 
   max-width: 200px;
   opacity: 1;
 
-  margin-left: 60px;
-  margin-right: 0;
+  margin-right: calc(var(--icon-size) + 12px);
+  margin-left: 0;
 }
 
 
