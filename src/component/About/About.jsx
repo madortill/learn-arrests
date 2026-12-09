@@ -150,7 +150,7 @@ const About = ({
           <section className="about-section">
             <h3 className="about-heading">מומחי תוכן:</h3>
             <p className="about-regular-text">דרגה אייל קוברסקי</p>
-            <p className="about-regular-text">דרגה יובל שםמשפחה</p>
+            {/* <p className="about-regular-text">דרגה יובל שםמשפחה</p> */}
           </section>
 
           {/* רמ"ד טי"ל */}

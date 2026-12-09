@@ -60,6 +60,16 @@ const bundledAssetsByFileName = Object.entries(bundledAssetModules).reduce(
   },
   {}
 );
+// כל כתובות התמונות שנארזו באפליקציה (כולל אלו שמשמשות קומפוננטות ו-CSS ולא מופיעות ב-stages.json)
+const ALL_BUNDLED_ASSET_URLS = Array.from(
+  new Set(Object.values(bundledAssetModules).filter((u) => typeof u === 'string'))
+);
+
+// שומר הפניה חזקה לכל תמונה שנטענה ופוענחה.
+// בלי זה הדפדפן משחרר את התמונה המפוענחת (Garbage Collection) מיד אחרי הטעינה,
+// ובפעם הראשונה שהרקע מצויר הוא נטען ומפוענח מחדש - וזה בדיוק הפיגור שרואים.
+const retainedImages = new Map();
+
 // ==========================================
 // זיהוי טלפון נייד (לאורך או לרוחב)
 // ==========================================
@@ -247,6 +257,46 @@ function extractImageUrlsFromObject(node, collectedSet) {
   }
 }
 
+// איסוף הנכסים של שלב בודד
+function collectAssetsForPage(page, urls) {
+  const bgKey = page?.background;
+  if (bgKey && backgroundMap[bgKey]) {
+    urls.add(backgroundMap[bgKey]);
+  }
+  if (bgKey && CHARACTER_OVERLAY_BACKGROUNDS.includes(bgKey)) {
+    urls.add(characterImg);
+  }
+  if (bgKey === 'driving' || page?.primaryComponent?.type === 'DrivingScreen') {
+    urls.add(roadBg);
+    urls.add(dashboardFrame);
+    urls.add(steeringWheel);
+  }
+  if (page?.primaryComponent?.type === 'BookendScreen') {
+    urls.add(bgBookend);
+    urls.add(idfLogos);
+  }
+
+  extractImageUrlsFromObject(page?.primaryComponent, urls);
+  extractImageUrlsFromObject(page?.secondaryComponent, urls);
+}
+
+// נכסים משותפים: כל תמונה באפליקציה שלא שייכת לשום שלב ספציפי ב-stages.json
+// (מסגרת הטאבלט, אייקונים, כפתורים, תמונות מ-CSS וכו'). נטענים פעם אחת בטעינה הראשונית.
+let sharedAssetsCache = null;
+function getSharedAssetUrls(pages) {
+  if (sharedAssetsCache) return sharedAssetsCache;
+
+  const stageSpecific = new Set();
+  pages.forEach((page) => collectAssetsForPage(page, stageSpecific));
+  stageSpecific.add(bgBookend);
+  stageSpecific.add(idfLogos);
+
+  sharedAssetsCache = ALL_BUNDLED_ASSET_URLS.filter(
+    (url) => !stageSpecific.has(url)
+  );
+  return sharedAssetsCache;
+}
+
 // איסוף כל הנכסים לטעינה מוקדמת עבור מקטע שלבים ספציפי
 function collectAssetsForSegment(pages, loadingStage) {
   const urls = new Set();
@@ -266,6 +316,7 @@ function collectAssetsForSegment(pages, loadingStage) {
     endIndex = firstTransitionIdx !== -1 ? firstTransitionIdx : pages.length - 1;
     urls.add(bgBookend);
     urls.add(idfLogos);
+    getSharedAssetUrls(pages).forEach((url) => urls.add(url));
   } else if (loadingStage === 'transition-1') {
     startIndex = firstTransitionIdx !== -1 ? firstTransitionIdx + 1 : 0;
     endIndex =
@@ -277,41 +328,20 @@ function collectAssetsForSegment(pages, loadingStage) {
     urls.add(idfLogos);
   }
 
-  const segmentPages = pages.slice(
-    Math.max(0, startIndex),
-    Math.max(0, endIndex + 1)
-  );
-
-  segmentPages.forEach((page) => {
-    const bgKey = page?.background;
-    if (bgKey && backgroundMap[bgKey]) {
-      urls.add(backgroundMap[bgKey]);
-    }
-    if (bgKey && CHARACTER_OVERLAY_BACKGROUNDS.includes(bgKey)) {
-      urls.add(characterImg);
-    }
-    if (
-      bgKey === 'driving' ||
-      page?.primaryComponent?.type === 'DrivingScreen'
-    ) {
-      urls.add(roadBg);
-      urls.add(dashboardFrame);
-      urls.add(steeringWheel);
-    }
-    if (page?.primaryComponent?.type === 'BookendScreen') {
-      urls.add(bgBookend);
-      urls.add(idfLogos);
-    }
-
-    extractImageUrlsFromObject(page?.primaryComponent, urls);
-    extractImageUrlsFromObject(page?.secondaryComponent, urls);
-  });
+  pages
+    .slice(Math.max(0, startIndex), Math.max(0, endIndex + 1))
+    .forEach((page) => collectAssetsForPage(page, urls));
 
   return Array.from(urls);
 }
 
 // טעינה ופענוח של תמונה. מחזיר true רק כשהתמונה נטענה בהצלחה.
 function preloadSingleImage(url) {
+  // כבר נטענה ופוענחה קודם - אין צורך לחזור על זה
+  if (retainedImages.has(url)) {
+    return Promise.resolve(true);
+  }
+
   return new Promise((resolve) => {
     const img = new Image();
     let isFinished = false;
@@ -335,6 +365,8 @@ function preloadSingleImage(url) {
         }
       }
 
+      // שומרים את האלמנט בחיים כדי שהתמונה המפוענחת לא תשתחרר מהזיכרון
+      retainedImages.set(url, img);
       resolve(true);
     };
 
@@ -343,6 +375,7 @@ function preloadSingleImage(url) {
       IMAGE_LOAD_TIMEOUT_MS
     );
 
+    img.decoding = 'async';
     img.onload = () => finish(true);
     img.onerror = () => finish(false);
     img.src = url;

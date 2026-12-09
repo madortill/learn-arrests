@@ -319,3 +319,19 @@ label[for],
   font-size: clamp(16px, 1.4vw, 22px);
   opacity: 0.9;
 }
+
+@font-face {
+  font-family: 'Stopmotion';
+  src: url('./assets/fonts/stopmotiondecember11-webfont.ttf') format('ttf');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  src: url('./assets/fonts/Rubik/Rubik-Regular.ttf') format('ttf');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
