@@ -6,8 +6,16 @@ import exclamationMarkIcon from '../../assets/exclamation-mark.png';
 import level5CardImage from '../../assets/level5_card_image.png';
 
 // אייקון עכבר צהוב (#F8B533) עם קווי לחיצה מונפשים
-const YellowCursorHint = () => (
-  <div className="flip-card-cursor-hint" aria-hidden="true">
+const YellowCursorHint = ({ onFinish }) => (
+  <div
+    className="flip-card-cursor-hint"
+    aria-hidden="true"
+    onAnimationEnd={(event) => {
+      if (event.animationName === 'cursorHintMoveAndClick') {
+        onFinish?.();
+      }
+    }}
+  >
     <svg
       viewBox="0 0 64 64"
       className="cursor-hint-svg"
@@ -75,6 +83,9 @@ const FlipCards = ({
       Object.keys(savedStepState?.viewed || {}).length > 0
     )
   );
+
+  // האם אנימציית העכבר השלימה 3 חזרות בשלב הנוכחי
+  const [hintFinished, setHintFinished] = useState(false);
 
   // שמירת המצב ב-System
   useEffect(() => {
@@ -170,7 +181,8 @@ const FlipCards = ({
 
       <div className={`flip-cards-container ${layoutClass}`}>
         {cards.map((card, index) => {
-          const showHint = index === 0 && !hasInteracted;
+          const showHint =
+            index === 0 && !hasInteracted && !hintFinished;
 
           return (
             <div
@@ -227,8 +239,12 @@ const FlipCards = ({
                 </div>
               </div>
 
-              {/* עכבר צהוב שמדגים לחיצה על הקלף הראשון */}
-              {showHint && <YellowCursorHint />}
+              {/* עכבר צהוב שמדגים לחיצה על הקלף הראשון (עד 3 פעמים) */}
+              {showHint && (
+                <YellowCursorHint
+                  onFinish={() => setHintFinished(true)}
+                />
+              )}
             </div>
           );
         })}

@@ -59,6 +59,16 @@ const DEFAULT_NINE_SEATER_SEATS = [
   { id: 'ns_8', label: 'מפקד\nמשימה', col: 3, row: 3 },
 ];
 
+const DEFAULT_SEVEN_SEATER_SEATS = [
+  { id: 'ss_1', label: 'כלוא', col: 1, row: '2 / 4' },
+  { id: 'ss_2', label: 'מלווה', col: 1, row: '4 / 6' },
+  { id: 'ss_3', label: 'מלווה', col: 2, row: '1 / 3' },
+  { id: 'ss_4', label: 'כלוא', col: 2, row: '3 / 5' },
+  { id: 'ss_5', label: 'מלווה', col: 2, row: '5 / 7' },
+  { id: 'ss_6', label: 'נהג', col: 3, row: '1 / 3' },
+  { id: 'ss_7', label: 'מפקד\nנסיעה', col: 3, row: '5 / 7' },
+];
+
 const DEFAULT_SORENTO_CAGE_SEATS = [
   { id: 'sr_1', label: 'כלוא' },
   { id: 'sr_2', label: 'כלוא' },
@@ -107,6 +117,8 @@ function getSlideSeatsData(slide) {
       ? DEFAULT_MINIBUS_SEATS
       : layoutType === 'nine-seater'
       ? DEFAULT_NINE_SEATER_SEATS
+      : layoutType === 'seven-seater'
+      ? DEFAULT_SEVEN_SEATER_SEATS
       : [];
 
   const gridSeats = slide.seats || defaultSeats;
@@ -114,6 +126,8 @@ function getSlideSeatsData(slide) {
   const defaultGrid =
     layoutType === 'minibus'
       ? { cols: 7, rows: 8 }
+      : layoutType === 'seven-seater'
+      ? { cols: 3, rows: 6 }
       : { cols: 3, rows: 3 };
 
   const defaultDoors =
@@ -121,6 +135,13 @@ function getSlideSeatsData(slide) {
       ? [
           { position: 'top', left: '82%' },
           { position: 'bottom', left: '82%' },
+        ]
+      : layoutType === 'seven-seater'
+      ? [
+          { position: 'top', left: '50%' },
+          { position: 'top', left: '81%' },
+          { position: 'bottom', left: '50%' },
+          { position: 'bottom', left: '81%' },
         ]
       : [
           { position: 'top', left: '81%' },

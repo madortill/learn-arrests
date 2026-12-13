@@ -301,6 +301,10 @@ const DepositsScreen = ({
     ? finalFrame.text
     : steps[activeStep]?.text;
 
+  // מספור לתצוגה: מתחיל מ-1 עד סך כל הפריימים (כולל השקופית האחרונה)
+  const totalFrames = TOTAL_STEPS + 1;
+  const currentFrameNumber = Math.min(activeStep + 1, totalFrames);
+
   // =========================================
   // RENDER
   // =========================================
@@ -408,7 +412,7 @@ const DepositsScreen = ({
             </p>
 
             <span className="step-indicator">
-              {activeStep} / {TOTAL_STEPS}
+              {currentFrameNumber} / {totalFrames}
             </span>
           </div>
 
