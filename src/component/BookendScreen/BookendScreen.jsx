@@ -87,7 +87,7 @@ export default function BookendScreen({ isStart, onNext, onRestart }) {
 
             <div className="bookend-text-box">
               <p>
-                בלומדה זאת תעבורו על סדר היום של חייל בתפקיד ליווי ותלמדו חוקים ונהלים חשובים.
+                בלומדה זאת תעברו על סדר היום של חייל בתפקיד ליווי ותלמדו חוקים ונהלים חשובים.
               </p>
             </div>
 
@@ -105,7 +105,7 @@ export default function BookendScreen({ isStart, onNext, onRestart }) {
             {/* מסך סיום */}
             <div className="bookend-text-box is-end-text">
               <p>
-                כל הכבוד סימת את היום וגם את הלומדה
+                כל הכבוד סיימת את היום וגם את הלומדה
                 <br />
                 אבל אתה תמיד יכול להתחיל מחדש
               </p>
